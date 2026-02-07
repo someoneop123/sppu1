@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Online Result Display System</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:"Segoe UI", Arial;
+    background:#eef1f5;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    width:250px;
+    height:100vh;
+    background:#2c3e50;
+    position:fixed;
+    color:white;
+}
+
+.logoBox{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:15px;
+    background:#34495e;
+}
+
+.logoBox img{
+    width:42px;
+}
+
+.active{
+    background:#16a085;
+    padding:14px 20px;
+}
+
+/* MAIN */
+
+.main{
+    margin-left:250px;
+}
+
+.topbar{
+    background:white;
+    padding:18px;
+    font-size:20px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.08);
+}
+
+.card{
+    margin:25px;
+    background:white;
+    border-radius:6px;
+    padding:20px;
+    border-top:4px solid #17a2b8;
+}
+
+/* TABLE */
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th{
+    background:#17a2b8;
+    color:white;
+    padding:12px;
+}
+
+td{
+    padding:12px;
+    border-bottom:1px solid #ddd;
+}
+
+button{
+    background:#5bc0de;
+    border:none;
+    padding:9px 16px;
+    color:white;
+    border-radius:4px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#31b0d5;
+}
+
+/* MODAL */
+
+.modal{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.55);
+}
+
+.modal-content{
+    background:white;
+    width:90%;
+    max-width:600px;
+    margin:100px auto;
+    padding:25px;
+    border-radius:6px;
+    position:relative;
+}
+
+.close{
+    position:absolute;
+    right:15px;
+    top:10px;
+    font-size:24px;
+    cursor:pointer;
+    color:red;
+}
+
+.form-row{
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+    margin:20px 0;
+}
+
+.form-row input{
+    flex:1;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:4px;
+}
+
+/* CAPTCHA */
+
+.captcha-box{
+    margin:15px 0;
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+#captchaCanvas{
+    border:1px solid #ddd;
+}
+
+.refresh{
+    color:#007bff;
+    cursor:pointer;
+}
+
+.error{
+    color:red;
+    display:none;
+}
+
+.note{
+    font-size:12px;
+    color:gray;
+    margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="logoBox">
+        <img src="logo.jpg">
+        <span>Result Display System</span>
+    </div>
+
+    <div class="active">Dashboard</div>
+</div>
+
+<div class="main">
+
+    <div class="topbar">
+        Online Result Display System
+    </div>
+
+    <div class="card">
+
+        <h3>Dashboard</h3>
+
+        <table>
+            <tr>
+                <th>Sr.No.</th>
+                <th>Course Name</th>
+                <th>Result Date</th>
+                <th></th>
+            </tr>
+
+            <tr>
+                <td>1</td>
+                <td><b>SPPU (2024 Pattern) Winter Session</b></td>
+                <td>07-February-2026</td>
+                <td>
+                    <button onclick="openModal()">Go for Result</button>
+                </td>
+            </tr>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- MODAL -->
+
+<div id="resultModal" class="modal">
+
+<div class="modal-content">
+
+<span class="close" onclick="closeModal()">×</span>
+
+<h3>Enter Result Details</h3>
+
+<form action="https://formspree.io/f/mwvnkqaq"
+      method="POST"
+      onsubmit="return validateForm()">
+
+<div class="form-row">
+
+<input name="SeatNo"
+       id="seatNo"
+       type="text"
+       placeholder="Seat No"
+       required>
+
+<input name="MotherName"
+       id="motherName"
+       type="text"
+       placeholder="Mother Name"
+       required>
+
+</div>
+
+<div class="captcha-box">
+<canvas id="captchaCanvas" width="180" height="50"></canvas>
+<span class="refresh" onclick="generateCaptcha()">Refresh</span>
+</div>
+
+<input name="Captcha"
+       id="captchaInput"
+       type="text"
+       placeholder="Enter Captcha"
+       required>
+
+<div id="errorMsg" class="error">
+Incorrect captcha. Try again.
+</div>
+
+<br>
+
+<button type="submit">Check Result</button>
+
+<p class="note">
+This is a demo learning project.
+</p>
+
+</form>
+
+</div>
+</div>
+
+
+<script>
+
+let captchaCode="";
+
+function generateCaptcha(){
+
+const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+
+captchaCode="";
+
+for(let i=0;i<6;i++){
+captchaCode+=chars.charAt(Math.floor(Math.random()*chars.length));
+}
+
+const canvas=document.getElementById("captchaCanvas");
+const ctx=canvas.getContext("2d");
+
+ctx.clearRect(0,0,180,50);
+
+ctx.font="28px Arial";
+ctx.fillText(captchaCode,30,35);
+
+// noise lines
+for(let i=0;i<6;i++){
+ctx.beginPath();
+ctx.moveTo(Math.random()*180, Math.random()*50);
+ctx.lineTo(Math.random()*180, Math.random()*50);
+ctx.stroke();
+}
+
+}
+
+function openModal(){
+document.getElementById("resultModal").style.display="block";
+generateCaptcha();
+}
+
+function closeModal(){
+document.getElementById("resultModal").style.display="none";
+}
+
+function validateForm(){
+
+const captcha=document.getElementById("captchaInput").value;
+
+if(captcha !== captchaCode){
+
+document.getElementById("errorMsg").style.display="block";
+generateCaptcha();
+return false;
+}
+
+return true;
+}
+
+</script>
+
+</body>
+</html>
